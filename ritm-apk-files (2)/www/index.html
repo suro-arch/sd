@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>PulseFlow — Личный органайзер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: rgba(18, 25, 42, 0.9);
+      --surface-2: rgba(28, 38, 62, 0.86);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f7fc;
+      --muted: #8f9db8;
+      --accent: #7c6cff;
+      --accent-2: #14d8b2;
+      --warm: #ffb057;
+      --danger: #ff647c;
+      --ok: #31dc82;
+      --radius: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(124, 108, 255, 0.24), transparent 44%),
+        radial-gradient(circle at 88% 16%, rgba(20, 216, 178, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-top: calc(12px + var(--safe-top));
+      padding-bottom: calc(90px + var(--safe-bottom));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      backdrop-filter: blur(18px);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #1b2238, #111626);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 24px rgba(124, 108, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .pill-date {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(16px);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .stat-val {
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #5d4df5);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.teal {
+      background: linear-gradient(135deg, var(--accent-2), #0bb594);
+      border-color: transparent;
+      color: #051411;
+    }
+    button.active-chip {
+      background: rgba(124, 108, 255, 0.24);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tag-work { background: rgba(124, 108, 255, 0.2); color: #c4beff; }
+    .tag-focus { background: rgba(20, 216, 178, 0.18); color: #7af7de; }
+    .tag-home { background: rgba(255, 176, 87, 0.2); color: #ffd099; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 16, 30, 0.95);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 13px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: rgba(124, 108, 255, 0.18);
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .timer-display {
+      font-size: 42px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #1b2540;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+            <defs>
+              <linearGradient id="pfStroke" x1="4" y1="6" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9B8EFF"/>
+                <stop offset="55%" stop-color="#14D8B2"/>
+                <stop offset="100%" stop-color="#69F0D2"/>
+              </linearGradient>
+            </defs>
+            <circle cx="18" cy="18" r="13" stroke="url(#pfStroke)" stroke-width="2.2" stroke-opacity="0.35"/>
+            <path d="M8.5 19.5H13.2L16.4 11L20.5 25.5L24.2 14.5L26.8 19.5H28.5" stroke="url(#pfStroke)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="28.5" cy="19.5" r="2.3" fill="#14D8B2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PulseFlow</div>
+          <div class="brand-sub">Твой личный темп на каждый день</div>
+        </div>
+      </div>
+      <div class="pill-date" id="todayDatePill"></div>
+    </div>
+
+    <!-- 1. ГЛАВНАЯ -->
+    <section id="sec-home" class="section active">
+      <div class="card">
+        <div class="card-title">
+          <span>Прогресс дня</span>
+          <span class="tag" id="progressPctLabel">0%</span>
+        </div>
+        <div class="muted" id="progressSummaryLabel">Выполнено 0 из 0 пунктов</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Фокус-сессии сегодня</div>
+          <div class="stat-val" id="focusSessionsVal">0</div>
+          <div class="row-flex" style="margin-top:10px;">
+            <button class="teal" onclick="adjustFocusSessions(1)">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Сессия</span>
+            </button>
+            <button onclick="adjustFocusSessions(-1)">−1</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Водный баланс</div>
+          <div class="stat-val" id="waterVal">0 / 2000 мл</div>
+          <div class="row-flex" style="margin-top:10px;">
+            <button class="primary" onclick="addWater(250)">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7C12 2.7 5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.3-7-12.3z"/></svg>
+              <span>+250 мл</span>
+            </button>
+            <button onclick="addWater(-250)">−250 мл</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">
+          <span>Быстрые наборы задач</span>
+          <span class="muted">1 нажатие</span>
+        </div>
+        <div class="row-flex">
+          <button onclick="applyPreset('work')">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            <span>Дела</span>
+          </button>
+          <button onclick="applyPreset('focus')">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Проект</span>
+          </button>
+          <button onclick="applyPreset('home')">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Отдых</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Привычки дня</span>
+          <button onclick="resetHabits()">Сброс</button>
+        </div>
+        <div id="habitsList"></div>
+      </div>
+    </section>
+
+    <!-- 2. ЗАДАЧИ -->
+    <section id="sec-tasks" class="section">
+      <div class="card">
+        <div class="card-title"><span>Новая задача</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input id="taskInput" type="text" placeholder="Что нужно сделать сегодня?" style="flex:2; min-width:180px;" />
+          <select id="taskCategory" style="flex:1; min-width:140px;">
+            <option value="work">Дела</option>
+            <option value="focus">Проект</option>
+            <option value="home">Отдых</option>
+            <option value="personal">Личное</option>
+          </select>
+        </div>
+        <button class="primary" style="width:100%;" onclick="addTask()">Добавить задачу</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Список задач</span></div>
+        <div class="row-flex" id="filterChips" style="margin-bottom:12px;">
+          <button class="active-chip" data-filter="all" onclick="setFilter('all', this)">Все</button>
+          <button data-filter="work" onclick="setFilter('work', this)">Дела</button>
+          <button data-filter="focus" onclick="setFilter('focus', this)">Проект</button>
+          <button data-filter="home" onclick="setFilter('home', this)">Отдых</button>
+        </div>
+        <div id="tasksList"></div>
+      </div>
+    </section>
+
+    <!-- 3. ФИНАНСЫ -->
+    <section id="sec-finance" class="section">
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Доходы</div>
+          <div class="stat-val" style="color:var(--ok);" id="incTotal">0 ₽</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="muted">Расходы</div>
+          <div class="stat-val" style="color:var(--danger);" id="expTotal">0 ₽</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title"><span>Добавить операцию</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input id="finTitle" type="text" placeholder="Название операции" style="flex:2; min-width:150px;" />
+          <input id="finAmount" type="number" placeholder="Сумма" style="flex:1; min-width:100px;" />
+        </div>
+        <div class="row-flex">
+          <select id="finType" style="flex:1;">
+            <option value="expense">Расход</option>
+            <option value="income">Доход</option>
+          </select>
+          <button class="primary" onclick="addFinance()">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>История операций</span></div>
+        <div id="finList"></div>
+      </div>
+    </section>
+
+    <!-- 4. ДНЕВНИК -->
+    <section id="sec-journal" class="section">
+      <div class="card">
+        <div class="card-title"><span>Новая запись</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <select id="moodSelect" style="flex:1;">
+            <option value="Высокий тонус">Высокий тонус</option>
+            <option value="Глубокий фокус">Глубокий фокус</option>
+            <option value="Спокойный день">Спокойный день</option>
+            <option value="Перезагрузка">Перезагрузка</option>
+          </select>
+        </div>
+        <textarea id="noteInput" rows="3" placeholder="Запишите мысль, идею или итог дня..."></textarea>
+        <button class="primary" style="width:100%; margin-top:10px;" onclick="addNote()">Сохранить запись</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Заметки</span></div>
+        <div id="notesList"></div>
+      </div>
+    </section>
+
+    <!-- 5. ФОКУС И УТИЛИТЫ -->
+    <section id="sec-focus" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>Таймер концентрации</span>
+          <span class="tag" id="timerModeTag">25:00</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="row-flex" style="justify-content:center;">
+          <button class="primary" onclick="startTimer()">Старт</button>
+          <button onclick="pauseTimer()">Пауза</button>
+          <button onclick="resetTimer(25)">25 мин</button>
+          <button onclick="resetTimer(5)">5 мин</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Генератор пароля и случайный выбор</span></div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <input id="passOutput" type="text" readonly placeholder="Нажмите «Создать пароль»" />
+          <button class="teal" onclick="genPassword()">Создать пароль</button>
+        </div>
+        <div class="row-flex">
+          <button onclick="flipCoin()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/></svg>
+            <span>Монета</span>
+          </button>
+          <button onclick="rollDice()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+            <span>Кубик 1–6</span>
+          </button>
+          <span class="tag" id="randomResult">Готово</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Резервная копия</span></div>
+        <div class="row-flex">
+          <button onclick="exportData()">Экспорт JSON</button>
+          <button onclick="clearAllConfirm()">Сбросить данные</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-sec="sec-home" onclick="switchSec('sec-home', this)">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>Главная</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-tasks" onclick="switchSec('sec-tasks', this)">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Задачи</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-finance" onclick="switchSec('sec-finance', this)">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Финансы</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-journal" onclick="switchSec('sec-journal', this)">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Дневник</span>
+    </button>
+    <button class="nav-btn" data-sec="sec-focus" onclick="switchSec('sec-focus', this)">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+      <span>Фокус</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "pulseflow_app_state_v1";
+    const catLabels = {
+      work: { text: "Дела", cls: "tag-work" },
+      focus: { text: "Проект", cls: "tag-focus" },
+      home: { text: "Отдых", cls: "tag-home" },
+      personal: { text: "Личное", cls: "tag" }
+    };
+
+    const defaultState = {
+      waterMl: 500,
+      focusSessions: 1,
+      currentFilter: "all",
+      habits: [
+        { id: 1, title: "Утренняя разминка и старт дня", done: false },
+        { id: 2, title: "Практика по текущему проекту", done: false },
+        { id: 3, title: "Пауза и восстановление сил", done: false },
+        { id: 4, title: "Подготовка ко сну без экрана", done: false }
+      ],
+      tasks: [
+        { id: 1, text: "Разобрать главные задачи на день", cat: "work", done: false },
+        { id: 2, text: "Сделать один шаг по проекту", cat: "focus", done: false },
+        { id: 3, text: "Выделить время на отдых", cat: "home", done: false }
+      ],
+      finance: [
+        { id: 1, title: "Кофе и перекус", amount: 250, type: "expense" }
+      ],
+      notes: [
+        { id: 1, mood: "Глубокий фокус", text: "Новый интерфейс PulseFlow готов к работе.", date: new Date().toLocaleDateString("ru-RU") }
+      ]
+    };
+
+    let state = loadState();
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function switchSec(secId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(secId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function addWater(delta) {
+      state.waterMl = Math.max(0, Math.min(5000, (state.waterMl || 0) + delta));
+      saveState();
+      renderHome();
+      showToast(`Вода: ${state.waterMl} мл`);
+    }
+
+    function adjustFocusSessions(delta) {
+      state.focusSessions = Math.max(0, Math.min(12, (state.focusSessions || 0) + delta));
+      saveState();
+      renderHome();
+      showToast(`Сессий фокуса: ${state.focusSessions}`);
+    }
+
+    function applyPreset(kind) {
+      const presets = {
+        work: [
+          { id: Date.now() + 1, text: "Проверить расписание и список задач", cat: "work", done: false },
+          { id: Date.now() + 2, text: "Закрыть ключевую задачу дня", cat: "work", done: false }
+        ],
+        focus: [
+          { id: Date.now() + 3, text: "Сессия глубокой работы над проектом", cat: "focus", done: false },
+          { id: Date.now() + 4, text: "Сохранить прогресс и заметки", cat: "focus", done: false }
+        ],
+        home: [
+          { id: Date.now() + 5, text: "Прогулка на свежем воздухе и отдых", cat: "home", done: false }
+        ]
+      };
+      const items = presets[kind] || [];
+      state.tasks.unshift(...items);
+      saveState();
+      renderTasks();
+      renderHome();
+      showToast("Набор задач добавлен");
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (h) h.done = !h.done;
+      saveState();
+      renderHome();
+    }
+
+    function resetHabits() {
+      state.habits.forEach(h => h.done = false);
+      saveState();
+      renderHome();
+      showToast("Привычки сброшены");
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const cat = document.getElementById("taskCategory").value;
+      const text = input.value.trim();
+      if (!text) return showToast("Введите текст задачи");
+      state.tasks.unshift({ id: Date.now(), text, cat, done: false });
+      input.value = "";
+      saveState();
+      renderTasks();
+      renderHome();
+      showToast("Задача добавлена");
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+      renderTasks();
+      renderHome();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+      renderHome();
+    }
+
+    function setFilter(filter, btn) {
+      state.currentFilter = filter;
+      document.querySelectorAll("#filterChips button").forEach(b => b.classList.remove("active-chip"));
+      if (btn) btn.classList.add("active-chip");
+      renderTasks();
+    }
+
+    function addFinance() {
+      const title = document.getElementById("finTitle").value.trim();
+      const amount = parseFloat(document.getElementById("finAmount").value);
+      const type = document.getElementById("finType").value;
+      if (!title || isNaN(amount) || amount <= 0) return showToast("Укажите название и сумму");
+      state.finance.unshift({ id: Date.now(), title, amount, type });
+      document.getElementById("finTitle").value = "";
+      document.getElementById("finAmount").value = "";
+      saveState();
+      renderFinance();
+      showToast("Операция сохранена");
+    }
+
+    function deleteFinance(id) {
+      state.finance = state.finance.filter(x => x.id !== id);
+      saveState();
+      renderFinance();
+    }
+
+    function addNote() {
+      const mood = document.getElementById("moodSelect").value;
+      const text = document.getElementById("noteInput").value.trim();
+      if (!text) return showToast("Напишите заметку");
+      state.notes.unshift({
+        id: Date.now(),
+        mood,
+        text,
+        date: new Date().toLocaleDateString("ru-RU")
+      });
+      document.getElementById("noteInput").value = "";
+      saveState();
+      renderNotes();
+      showToast("Запись сохранена");
+    }
+
+    function renderHome() {
+      const total = state.tasks.length + state.habits.length;
+      const done = state.tasks.filter(t => t.done).length + state.habits.filter(h => h.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("progressPctLabel").textContent = pct + "%";
+      document.getElementById("progressSummaryLabel").textContent = `Выполнено ${done} из ${total} пунктов`;
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("focusSessionsVal").textContent = `${state.focusSessions}`;
+      document.getElementById("waterVal").textContent = `${state.waterMl} / 2000 мл`;
+
+      const habitsEl = document.getElementById("habitsList");
+      habitsEl.innerHTML = state.habits.map(h => `
+        <div class="list-item" onclick="toggleHabit(${h.id})">
+          <div class="item-left">
+            <input type="checkbox" ${h.done ? "checked" : ""} style="width:18px;height:18px;" onclick="event.stopPropagation(); toggleHabit(${h.id});" />
+            <span class="${h.done ? "done-text" : ""}">${escapeHtml(h.title)}</span>
+          </div>
+          <span class="tag">${h.done ? "Готово" : "В работе"}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderTasks() {
+      const listEl = document.getElementById("tasksList");
+      const filtered = state.currentFilter === "all"
+        ? state.tasks
+        : state.tasks.filter(t => t.cat === state.currentFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="muted">Задач по выбранному фильтру пока нет.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        const meta = catLabels[t.cat] || catLabels.personal;
+        return `
+          <div class="list-item">
+            <div class="item-left">
+              <input type="checkbox" ${t.done ? "checked" : ""} style="width:18px;height:18px;" onchange="toggleTask(${t.id})" />
+              <span class="${t.done ? "done-text" : ""}">${escapeHtml(t.text)}</span>
+            </div>
+            <div class="row-flex">
+              <span class="tag ${meta.cls}">${meta.text}</span>
+              <button onclick="deleteTask(${t.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFinance() {
+      const inc = state.finance.filter(x => x.type === "income").reduce((a, b) => a + b.amount, 0);
+      const exp = state.finance.filter(x => x.type === "expense").reduce((a, b) => a + b.amount, 0);
+      document.getElementById("incTotal").textContent = `${inc.toLocaleString("ru-RU")} ₽`;
+      document.getElementById("expTotal").textContent = `${exp.toLocaleString("ru-RU")} ₽`;
+
+      const listEl = document.getElementById("finList");
+      if (!state.finance.length) {
+        listEl.innerHTML = `<div class="muted">Операций пока нет.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.finance.map(item => `
+        <div class="list-item">
+          <div class="item-left">
+            <span style="font-weight:700; color:${item.type === "income" ? "var(--ok)" : "var(--danger)"}">
+              ${item.type === "income" ? "+" : "−"}${item.amount.toLocaleString("ru-RU")} ₽
+            </span>
+            <span>${escapeHtml(item.title)}</span>
+          </div>
+          <button onclick="deleteFinance(${item.id})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function renderNotes() {
+      const listEl = document.getElementById("notesList");
+      if (!state.notes.length) {
+        listEl.innerHTML = `<div class="muted">Записей пока нет.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.notes.map(n => `
+        <div class="list-item" style="flex-direction:column; align-items:flex-start;">
+          <div class="row-flex" style="width:100%; justify-content:space-between;">
+            <span class="tag">${escapeHtml(n.mood)}</span>
+            <span class="muted">${escapeHtml(n.date)}</span>
+          </div>
+          <div style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(n.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      document.getElementById("timerModeTag").textContent = `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          pauseTimer();
+          showToast("Время концентрации завершено");
+        }
+      }, 1000);
+      showToast("Таймер запущен");
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer(mins) {
+      pauseTimer();
+      timerSeconds = mins * 60;
+      updateTimerUI();
+    }
+
+    function genPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+      let out = "";
+      for (let i = 0; i < 14; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      document.getElementById("passOutput").value = out;
+      showToast("Пароль создан");
+    }
+
+    function flipCoin() {
+      const res = Math.random() < 0.5 ? "Орёл" : "Решка";
+      document.getElementById("randomResult").textContent = res;
+    }
+
+    function rollDice() {
+      const res = Math.floor(Math.random() * 6) + 1;
+      document.getElementById("randomResult").textContent = `Выпало: ${res}`;
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pulseflow-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Резервная копия скачана");
+    }
+
+    function clearAllConfirm() {
+      state = structuredClone(defaultState);
+      saveState();
+      renderAll();
+      showToast("Данные сброшены к начальным");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById("todayDatePill").textContent = now.toLocaleDateString("ru-RU", {
+        weekday: "short", day: "numeric", month: "short"
+      });
+      renderHome();
+      renderTasks();
+      renderFinance();
+      renderNotes();
+      updateTimerUI();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
